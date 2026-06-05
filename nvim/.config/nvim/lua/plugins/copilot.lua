@@ -45,7 +45,7 @@ return {
     build = "make tiktoken",
 
     opts = {
-      model = "gpt-4.1",
+      model = "gpt-5.4",
       agent = "copilot",
       temperature = 0.1,           -- Lower = focused, higher = creative
       auto_insert_mode = false,

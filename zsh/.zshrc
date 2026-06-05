@@ -41,7 +41,9 @@ zinit snippet OMZP::kubectx
 zinit snippet OMZP::command-not-found
 
 # Load completions
-autoload -Uz compinit && compinit
+autoload -Uz compinit
+compinit -C
+{ [[ ! -s ~/.zcompdump.zwc || ~/.zcompdump -nt ~/.zcompdump.zwc ]] && zcompile ~/.zcompdump } &!
 
 zinit cdreplay -q
 
@@ -99,5 +101,14 @@ eval "$(zoxide init --cmd cd zsh)"
 alias luamake=$HOME/.lua/sumneko_lua/3rd/luamake/luamake
 
 export NVM_DIR="$HOME/.nvm"
-[ -s "$NVM_DIR/nvm.sh" ] && \. "$NVM_DIR/nvm.sh"  # This loads nvm
-[ -s "$NVM_DIR/bash_completion" ] && \. "$NVM_DIR/bash_completion"  # This loads nvm bash_completion
+# Lazy-load nvm — only initialize when nvm/node/npm/npx is actually called
+_nvm_load() {
+  unset -f nvm node npm npx
+  [ -s "$NVM_DIR/nvm.sh" ] && \. "$NVM_DIR/nvm.sh"
+  [ -s "$NVM_DIR/bash_completion" ] && \. "$NVM_DIR/bash_completion"
+}
+nvm() { _nvm_load; nvm "$@"; }
+node() { _nvm_load; node "$@"; }
+unalias npm 2>/dev/null
+npm() { _nvm_load; npm "$@"; }
+npx() { _nvm_load; npx "$@"; }
