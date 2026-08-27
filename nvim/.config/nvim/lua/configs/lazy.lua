@@ -2,6 +2,10 @@ return {
   defaults = { lazy = true },
   install = { colorscheme = { "nvchad" } },
 
+  git = {
+    timeout = 300, -- default is 120 seconds
+  },
+
   ui = {
     icons = {
       ft = "",

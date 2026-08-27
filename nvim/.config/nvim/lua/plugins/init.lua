@@ -73,6 +73,13 @@ return {
   {
     "Saghen/blink.cmp",
     lazy = false,
+    dependencies = {
+      'saghen/blink.lib',
+      'rafamadriz/friendly-snippets', -- if you already use this
+    },
+    build = function()
+      require('blink.cmp').build():pwait()
+    end,
     opts = {
       sources = {
         default = { "lsp", "path", "snippets", "buffer", "copilot" },
