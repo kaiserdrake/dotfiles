@@ -136,3 +136,4 @@ if [ ! -z "$VIM_TERMINAL" ] || [ ! -z "$NVIM_LISTEN_ADDRESS" ]; then
 fi
 export PS1="$PS1_PRE$PS1_NOTICE$PS1_POST"
 
+. "$HOME/.cargo/env"

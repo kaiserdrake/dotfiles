@@ -16,6 +16,8 @@ install()
         git clone https://github.com/tmux-plugins/tpm ~/.tmux/plugins/tpm
     fi
 
+    # Install plugins declared in .tmux.conf
+    ~/.tmux/plugins/tpm/scripts/install_plugins.sh
 }
 
 uninstall()

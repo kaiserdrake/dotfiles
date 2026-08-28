@@ -112,3 +112,6 @@ node() { _nvm_load; node "$@"; }
 unalias npm 2>/dev/null
 npm() { _nvm_load; npm "$@"; }
 npx() { _nvm_load; npx "$@"; }
+
+# Rust (installed via rustup)
+[ -s "$HOME/.cargo/env" ] && \. "$HOME/.cargo/env"

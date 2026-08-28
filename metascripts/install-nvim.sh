@@ -9,7 +9,6 @@ packageList=(
     python3
     python3-virtualenv
     python3-pip
-    npm
     ninja-build
 )
 
@@ -50,16 +49,24 @@ install()
         yes | pip3 install --break-system-packages $i 2> /dev/null
     done
 
+    # install rust (needed to build blink.cmp's native fuzzy matcher; apt's
+    # cargo is too old to read newer Cargo.lock formats)
+    if ! command -v rustup > /dev/null 2>&1; then
+        curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh -s -- -y
+    fi
+    export PATH="$HOME/.cargo/bin:$PATH"
+
     # install nodejs
     curl -o- https://raw.githubusercontent.com/nvm-sh/nvm/v0.39.1/install.sh | bash
     export NVM_DIR="$HOME/.nvm"
     [ -s "$NVM_DIR/nvm.sh" ] && \. "$NVM_DIR/nvm.sh"  # This loads nvm
     [ -s "$NVM_DIR/bash_completion" ] && \. "$NVM_DIR/bash_completion"  # This loads nvm bash_completion
-    nvm install stable
+    nvm install node
+    nvm alias default node
     # install npm modules
     for i in "${npmModules[@]}"; do
         echo "Installing '$i'..."
-        sudo npm i -g $i 2> /dev/null
+        npm i -g $i 2> /dev/null
     done
 
     # install sumneko language server
@@ -81,9 +88,12 @@ install()
 
 uninstall()
 {
+    if command -v rustup > /dev/null 2>&1; then
+        rustup self uninstall -y
+    fi
     for i in "${npmModules[@]}"; do
         echo "Removing '$i'..."
-        sudo npm uninstall -g $i > /dev/null
+        npm uninstall -g $i > /dev/null
     done
     for i in "${pipModules[@]}"; do
         echo "Removing '$i'..."
