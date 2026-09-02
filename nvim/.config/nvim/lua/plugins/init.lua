@@ -67,10 +67,6 @@ return {
   -- blink
   { import = "nvchad.blink.lazyspec" },
   {
-    "giuxtaposition/blink-cmp-copilot",
-    lazy = false,
-  },
-  {
     "Saghen/blink.cmp",
     lazy = false,
     dependencies = {
@@ -81,19 +77,43 @@ return {
       require('blink.cmp').build():pwait()
     end,
     opts = {
+      keymap = {
+        preset = "default",
+        ["<Tab>"] = {
+          -- Accept minuet's ghost-text suggestion if one is showing; otherwise
+          -- fall through to the default preset's own Tab behavior (snippet jump,
+          -- then literal tab). This is a plain closure, so `require` inside it
+          -- only runs when Tab is actually pressed -- long after minuet has
+          -- loaded -- unlike calling `require('minuet')` directly in this table,
+          -- which would run immediately while lazy.nvim is still collecting
+          -- plugin specs at startup and fail.
+          function()
+            local ok, virtualtext = pcall(require, "minuet.virtualtext")
+            if ok and virtualtext.action.is_visible() then
+              virtualtext.action.accept()
+              return true
+            end
+            return false
+          end,
+          "snippet_forward",
+          "fallback",
+        },
+      },
       sources = {
-        default = { "lsp", "path", "snippets", "buffer", "copilot" },
+        default = { "lsp", "path", "snippets", "buffer", "minuet" },
         providers = {
-          copilot = {
-            name = "copilot",
-            module = "blink-cmp-copilot",
-            score_offset = 100,
+          minuet = {
+            name = "minuet",
+            module = "minuet.blink",
             async = true,
+            timeout_ms = 15000, -- keep in sync with minuet's request_timeout (15s) * 1000
+            score_offset = 50, -- prioritize minuet's suggestion among the popup's items
           },
         },
       },
       completion = {
-        ghost_text = { enabled = false },
+        ghost_text = { enabled = false }, -- unchanged; minuet's own virtualtext owns ghost text
+        trigger = { prefetch_on_insert = false },
       },
     },
   },
