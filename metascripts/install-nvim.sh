@@ -56,6 +56,14 @@ install()
     fi
     export PATH="$HOME/.cargo/bin:$PATH"
 
+    # install tree-sitter-cli (nvim-treesitter's `main` branch shells out to the
+    # `tree-sitter` binary to compile parsers -- without it, `ensure_installed`
+    # in treesitter.lua silently fails to install any parser, e.g. yaml/markdown,
+    # which breaks CodeCompanion's markdown prompt library among other things)
+    if ! command -v tree-sitter > /dev/null 2>&1; then
+        cargo install tree-sitter-cli
+    fi
+
     # install nodejs
     curl -o- https://raw.githubusercontent.com/nvm-sh/nvm/v0.39.1/install.sh | bash
     export NVM_DIR="$HOME/.nvm"
