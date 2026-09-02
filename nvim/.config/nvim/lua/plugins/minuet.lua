@@ -24,8 +24,11 @@ return {
       provider_options = {
         openai_fim_compatible = {
           api_key = "LLM_GATEWAY_API_KEY", -- same env var codecompanion.lua already reads
-          name = "LLMGateway",
-          end_point = "http://localhost:23929/api/generate", -- native Ollama passthrough,
+          name = "LLM",
+          -- LLM_GATEWAY_URL is exported from ~/.profile.local, same variable
+          -- codecompanion.lua reads -- see the comment there for why (not localhost;
+          -- this config also runs from other machines on the network).
+          end_point = (os.getenv("LLM_GATEWAY_URL") or "http://192.168.23.19:23929") .. "/api/generate", -- native Ollama passthrough,
           -- NOT /v1/... -- gateway has no /v1/completions and rejects streaming
           model = "qwen2.5-coder:3b",
           stream = false, -- gateway 400s on stream:true
@@ -36,13 +39,14 @@ return {
             -- {model, prompt, suffix, stream, options: {...}} -- no transform needed.
             options = {
               -- Measured throughput on this CPU is ~20 tokens/sec, and with no
-              -- streaming nothing is visible until generation fully finishes.
-              -- Stopping at the first newline caps suggestions to a single line,
-              -- which cuts real-world latency to well under a second (measured
-              -- ~0.4-0.8s) instead of multi-second multi-line completions.
-              -- num_predict is just a backstop for a pathologically long line.
-              num_predict = 64,
-              stop = { "\n" },
+              -- streaming nothing is visible until generation fully finishes, so
+              -- num_predict directly caps worst-case latency. Verified with curl
+              -- (forcing generation to actually run to the cap): 50 tokens -> ~3s
+              -- worst case, comfortably inside a 1-3s target. Stopping at a blank
+              -- line (rather than every single newline) still allows multi-line
+              -- suggestions when they wrap up before the cap.
+              num_predict = 50,
+              stop = { "\n\n" },
             },
           },
 

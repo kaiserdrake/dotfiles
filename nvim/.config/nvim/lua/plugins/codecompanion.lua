@@ -12,7 +12,12 @@ return {
           llm_gateway = function()
             return require("codecompanion.adapters").extend("openai_compatible", {
               env = {
-                url = "http://localhost:23929", -- LLM_GATEWAY_PORT from bridge-services-midgard/.env
+                -- LLM_GATEWAY_URL is exported from ~/.profile.local (machine-local, not in
+                -- this repo) -- this config also runs from other machines on the network,
+                -- so it can't hardcode localhost. The fallback here is only so nvim
+                -- doesn't error before that env var exists; keep both in sync if the
+                -- Midgard host's LAN IP ever changes.
+                url = os.getenv("LLM_GATEWAY_URL") or "http://192.168.23.19:23929",
                 api_key = "LLM_GATEWAY_API_KEY", -- exported via bridge-services-midgard/bin/export-gateway-key
               },
               opts = {
