@@ -5,6 +5,7 @@ description: Check the selected code for compliance with MISRA C:2012 rules.
 opts:
   alias: misrac
   auto_submit: true
+  intro_message: "⏳ Waiting for response..."
 context:
   - type: file
     path:

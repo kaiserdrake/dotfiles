@@ -5,6 +5,7 @@ description: Generate a git commit message (Changelog-trailer format) from the s
 opts:
   alias: changelog
   auto_submit: true
+  intro_message: "⏳ Waiting for response..."
 ---
 
 ## user

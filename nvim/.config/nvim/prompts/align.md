@@ -5,6 +5,7 @@ description: Align the selected code block by adding whitespaces
 opts:
   alias: align
   auto_submit: true
+  intro_message: "⏳ Waiting for response..."
 ---
 
 ## user

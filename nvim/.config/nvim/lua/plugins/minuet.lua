@@ -13,7 +13,13 @@ return {
     opts = {
       provider = "openai_fim_compatible",
 
-      -- Tuning for a CPU-only local 3B model behind a non-streaming gateway:
+      -- Tuning below was measured against ollama-local (CPU-only, ~20 tok/s).
+      -- FIM traffic now routes to ollama-remote instead (qwen2.5-coder:3b was
+      -- moved off ollama-local - see LOCAL_OLLAMA_MODELS in bridge-services-midgard/.env),
+      -- which should be faster/bigger, but these numbers haven't been
+      -- re-measured against it yet. If completions feel sluggish or arrive
+      -- too eagerly-truncated, redo the curl timing test described below and
+      -- adjust request_timeout/num_predict/debounce to match.
       n_completions = 1, -- each one is a separate concurrent curl job; don't fan out
       context_window = 512, -- minuet's own recipes for local/CPU models start here
       request_timeout = 15, -- seconds; stream=false means a timeout yields ZERO results,
@@ -30,7 +36,11 @@ return {
           -- this config also runs from other machines on the network).
           end_point = (os.getenv("LLM_GATEWAY_URL") or "http://192.168.23.19:23929") .. "/api/generate", -- native Ollama passthrough,
           -- NOT /v1/... -- gateway has no /v1/completions and rejects streaming
-          model = "qwen2.5-coder:3b",
+          -- Not in LOCAL_OLLAMA_MODELS, so the gateway routes this to
+          -- ollama-remote (better suited to coding than the CPU-only local
+          -- instance) rather than ollama-local. "-base" (not instruct) is
+          -- the correct variant for raw fill-in-middle completion.
+          model = "qwen2.5-coder:7b-base",
           stream = false, -- gateway 400s on stream:true
 
           optional = {
@@ -38,13 +48,11 @@ return {
             -- `options` here produces exactly Ollama-native
             -- {model, prompt, suffix, stream, options: {...}} -- no transform needed.
             options = {
-              -- Measured throughput on this CPU is ~20 tokens/sec, and with no
-              -- streaming nothing is visible until generation fully finishes, so
-              -- num_predict directly caps worst-case latency. Verified with curl
-              -- (forcing generation to actually run to the cap): 50 tokens -> ~3s
-              -- worst case, comfortably inside a 1-3s target. Stopping at a blank
-              -- line (rather than every single newline) still allows multi-line
-              -- suggestions when they wrap up before the cap.
+              -- These num_predict/stop values were tuned against ollama-local's
+              -- ~20 tok/s CPU throughput (50 tokens -> ~3s worst case). Re-verify
+              -- with curl against ollama-remote and adjust once you know its
+              -- actual throughput - it may support a higher num_predict for
+              -- longer suggestions without blowing the latency budget.
               num_predict = 50,
               stop = { "\n\n" },
             },

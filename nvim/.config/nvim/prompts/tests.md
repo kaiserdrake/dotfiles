@@ -5,6 +5,7 @@ description: Write a test for the selected code.
 opts:
   alias: tests
   auto_submit: true
+  intro_message: "⏳ Waiting for response..."
 ---
 
 ## user

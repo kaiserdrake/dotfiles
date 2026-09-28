@@ -5,6 +5,7 @@ description: Vibe with the ai to write or re-write code.
 opts:
   alias: vibe
   auto_submit: true
+  intro_message: "⏳ Waiting for response..."
 ---
 
 ## user
