@@ -94,10 +94,6 @@ HOSTNAME=$(hostname)
 alias ls='ls --color'
 alias c='clear'
 
-# Shell integrations
-eval "$(fzf --zsh)"
-eval "$(zoxide init --cmd cd zsh)"
-
 alias luamake=$HOME/.lua/sumneko_lua/3rd/luamake/luamake
 
 export NVM_DIR="$HOME/.nvm"
@@ -115,3 +111,16 @@ npx() { _nvm_load; npx "$@"; }
 
 # Rust (installed via rustup)
 [ -s "$HOME/.cargo/env" ] && \. "$HOME/.cargo/env"
+
+
+# Added by Antigravity CLI installer
+export PATH="/home/norman/.local/bin:$PATH"
+
+# opencode
+export PATH=/home/norman/.opencode/bin:$PATH
+
+# Shell integrations
+eval "$(fzf --zsh)"
+eval "$(zoxide init --cmd cd zsh)"
+
+

@@ -17,6 +17,12 @@ return {
   {
     "folke/which-key.nvim",
     event = "VeryLazy", -- fix to prevent which-key ignoring the first invocation
+    -- NvChad lazy-loads on <c-w> too, which would undo disabling it in mappings.lua
+    keys = function(_, keys)
+      return vim.tbl_filter(function(key)
+        return key ~= "<c-w>"
+      end, keys)
+    end,
     opts = {
       preset = "helix",
     },

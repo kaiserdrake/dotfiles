@@ -137,3 +137,9 @@ fi
 export PS1="$PS1_PRE$PS1_NOTICE$PS1_POST"
 
 . "$HOME/.cargo/env"
+
+# >>> niu-heimar >>>
+export PATH="/home/norman/WORKSPACE/.claude-workspace/bin:$PATH"
+# cdc: link the current project (if needed), then start Claude Code
+cdc() { claude-init -q && claude "$@"; }
+# <<< niu-heimar <<<
