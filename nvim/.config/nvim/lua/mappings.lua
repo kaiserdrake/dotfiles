@@ -52,9 +52,3 @@ map("n", "<leader>tQ", ":Trouble qflist toggle<CR>", { desc = "quickfix list tog
 
 -- Noice
 map("n", "<leader>sh", ":Noice telescope<CR>", { desc = "Noice messages history"})
-
--- Ctrl+w closes the tab when the terminal runs in a browser, so use Alt+w instead
-map({ "n", "x" }, "<M-w>", "<C-w>", { desc = "window commands" })
-map({ "i", "c" }, "<M-w>", "<C-w>", { desc = "delete word" })
--- a function rather than <Nop>, which which-key would override
-map({ "n", "x", "i", "c" }, "<C-w>", function() end, { desc = "disabled, use Alt+w" })
