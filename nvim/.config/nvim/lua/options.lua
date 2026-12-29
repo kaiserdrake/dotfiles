@@ -52,3 +52,9 @@ local function load_options()
 end
 
 load_options()
+
+-- Log highlighting: Neovim ships syntax/log.vim but no filetype detection for it
+vim.filetype.add({
+  extension = { log = "log", LOG = "log" },
+  pattern = { [".*_log"] = "log", [".*_LOG"] = "log" },
+})

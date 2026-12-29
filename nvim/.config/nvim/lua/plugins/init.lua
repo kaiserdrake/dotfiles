@@ -72,12 +72,6 @@ return {
     end,
   },
 
-  -- Log highlighting
-  {
-    "MTDL9/vim-log-highlighting",
-    lazy = false,
-  },
-
   -- blink
   { import = "nvchad.blink.lazyspec" },
   {
