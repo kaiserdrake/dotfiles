@@ -78,9 +78,15 @@ install()
     done
 
     # install sumneko language server
-    if [ ! -d "~/.lua/sumneko_lua" ]; then
+    # (an existing checkout is updated: old ones fail to build with newer GCC)
+    if [ -d ~/.lua/sumneko_lua/.git ]; then
+        ( cd ~/.lua/sumneko_lua \
+            && git pull --ff-only \
+            && git submodule sync --recursive \
+            && git submodule update --init --recursive; )
+    else
         mkdir -p ~/.lua
-        ( cd ~/.lua; git clone https://github.com/sumneko/lua-language-server sumneko_lua --recursive; )
+        git clone https://github.com/LuaLS/lua-language-server ~/.lua/sumneko_lua --recursive
     fi
     pushd ~/.lua/sumneko_lua > /dev/null
     cd 3rd/luamake
